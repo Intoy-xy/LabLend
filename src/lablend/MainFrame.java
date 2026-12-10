@@ -9,7 +9,8 @@ public final class MainFrame extends JFrame {
     MainFrame() {
         super("LabLend");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 500);
+        setContentPane(new InventoryPanel());
+        setSize(960, 540);
         setLocationRelativeTo(null);
     }
 

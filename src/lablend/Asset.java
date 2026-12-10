@@ -1,6 +1,7 @@
 package lablend;
 
-import java.util.ArrayList;
+import java.util.*;
+import java.time.LocalDateTime;
 
 public class Asset{
 
@@ -18,9 +19,7 @@ public class Asset{
         this.condition = condition;
         this.location = location;
     }
-    public Asset(){
-    }
-
+    
     public List<AssetEvent> getHistory() {
         return List.copyOf(history);
     }
