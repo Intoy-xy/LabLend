@@ -15,4 +15,20 @@ public class LendingService {
       asset.setAssignee(assignee);
       asset.recordEvent("CHECKOUT", "Assigned to " + assignee);
    }
+   
+   public void returnAsset(Asset asset, String condition) throws LendingException  {
+      if(asset == null)
+         throw new LendingException("Please select an asset.");
+      
+      if(condition == null || condition.isBlank())
+         throw new LendingException("Please enter its current condition");
+         
+      if(asset.getStatus() != AssetStatus.CHECKED_OUT)
+         throw new LendingException("The asset is not checked out. It is " + asset.getStatus().getLabel() + ".");
+         
+      asset.setStatus(AssetStatus.AVAILABLE);
+      asset.setCondition(condition);
+      asset.setAssignee(null);
+      asset.recordEvent("RETURN", "Returned in " + condition + " condition");
+   }
 }
