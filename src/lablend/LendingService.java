@@ -31,4 +31,18 @@ public class LendingService {
       asset.setAssignee(null);
       asset.recordEvent("RETURN", "Returned in " + condition + " condition");
    }
+   
+   public void startMaintenance(Asset asset, String note) throws LendingException {
+      if(asset == null)
+         throw new LendingException("Please select an asset.");
+       
+      if(note == null || note.isBlank())
+         throw new LendingException("Please enter a note.");
+      
+      if(asset.getStatus() != AssetStatus.AVAILABLE)
+         throw new LendingException("Cannot start maintenance: The asset is " + asset.getStatus().getLabel() + ".");
+      
+      asset.setStatus(AssetStatus.UNDER_MAINTENANCE);
+      asset.recordEvent("MAINTENANCE_START", note);
+   }
 }
