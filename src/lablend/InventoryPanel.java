@@ -3,6 +3,13 @@ package lablend;
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
+import java.util.List;
+import java.util.regex.Pattern;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+
 
 final class InventoryPanel extends JPanel {
     private static final long serialVersionUID = 1L;
