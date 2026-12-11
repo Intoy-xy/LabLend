@@ -45,4 +45,15 @@ public class LendingService {
       asset.setStatus(AssetStatus.UNDER_MAINTENANCE);
       asset.recordEvent("MAINTENANCE_START", note);
    }
+   
+   public void finishMaintenance(Asset asset) throws LendingException {
+      if(asset == null)
+         throw new LendingException("Please select an asset.");
+             
+      if(asset.getStatus() != AssetStatus.UNDER_MAINTENANCE)
+         throw new LendingException("Cannot finish maintenance: The asset is " + asset.getStatus().getLabel() + ".");
+      
+      asset.setStatus(AssetStatus.AVAILABLE);
+      asset.recordEvent("MAINTENANCE_END", "Repaired and available");
+   }
 }
