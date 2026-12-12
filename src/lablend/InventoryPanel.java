@@ -42,6 +42,7 @@ final class InventoryPanel extends JPanel {
     private final JButton add = new JButton("Add");
     private final JButton edit = new JButton("Edit");
     private final JButton delete = new JButton("Delete");
+    private final JLabel feedback = new JLabel(" ");
 
     private final InventoryService inventory;
 
@@ -130,13 +131,19 @@ final class InventoryPanel extends JPanel {
 
         JButton clear = new JButton("Clear");
         clear.setName("clearAssetForm");
-        clear.addActionListener(event -> clearForm());
+        clear.addActionListener(event -> {
+            clearForm();
+            feedback.setText(" ");
+        });
         actions.add(clear);
 
         JPanel form = new JPanel(new BorderLayout(0, 6));
         form.setBorder(BorderFactory.createTitledBorder("Asset details"));
         form.add(fields, BorderLayout.CENTER);
-        form.add(actions, BorderLayout.SOUTH);
+        JPanel footer = new JPanel(new BorderLayout(8, 0));
+        footer.add(feedback, BorderLayout.CENTER);
+        footer.add(actions, BorderLayout.EAST);
+        form.add(footer, BorderLayout.SOUTH);
         return form;
     }
 
@@ -155,14 +162,15 @@ final class InventoryPanel extends JPanel {
 
     private void addAsset() {
         try {
-            inventory.addAsset(code.getText(), serialNumber.getText(),
+            Asset added = inventory.addAsset(code.getText(), serialNumber.getText(),
                     name.getText(), (String) category.getSelectedItem(),
                     (String) condition.getSelectedItem(), location.getText());
 
             refreshTable();
             clearForm();
+            feedback.setText("Added " + added.getCode() + ".");
         } catch (IllegalArgumentException error) {
-            JOptionPane.showMessageDialog(this, error.getMessage());
+            showError(error);
         }
     }
 
@@ -178,8 +186,9 @@ final class InventoryPanel extends JPanel {
                     location.getText());
             refreshTable();
             clearForm();
+            feedback.setText("Updated " + assetCode + ".");
         } catch (IllegalArgumentException error) {
-            JOptionPane.showMessageDialog(this, error.getMessage());
+            showError(error);
         }
     }
 
@@ -199,9 +208,15 @@ final class InventoryPanel extends JPanel {
             inventory.deleteAsset(assetCode);
             refreshTable();
             clearForm();
+            feedback.setText("Deleted " + assetCode + ".");
         } catch (IllegalArgumentException | IllegalStateException error) {
-            JOptionPane.showMessageDialog(this, error.getMessage());
+            showError(error);
         }
+    }
+
+    private void showError(RuntimeException error) {
+        feedback.setText(" ");
+        JOptionPane.showMessageDialog(this, error.getMessage(), "Inventory", JOptionPane.ERROR_MESSAGE);
     }
 
     private String selectedAssetCode() {
@@ -249,7 +264,7 @@ final class InventoryPanel extends JPanel {
         choices.setSelectedItem(value);
     }
 
-    private void refreshTable() {
+    void refreshTable() {
         model.setRowCount(0);
 
         for (Asset asset : inventory.listAssets()) {

@@ -37,7 +37,7 @@ public class TransactionsPanel extends JPanel {
       refreshTable();
    }
    
-   private void refreshTable() {
+   void refreshTable() {
       tableModel.setRowCount(0);
       
       for(Asset asset: inventory.listAssets()) {
