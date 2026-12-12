@@ -71,6 +71,19 @@ public class TransactionsPanel extends JPanel {
    }
    
    private void handleCheckout() {
-      
+      try {
+         String assignee = assigneeField.getText().trim();
+         Asset asset = getSelectedAsset();
+         lending.checkout(asset, assignee);
+         refreshTable();
+         assigneeField.setText("");
+         JOptionPane.showMessageDialog(this, asset.getName() + " checked out.", "Checking out", JOptionPane.INFORMATION_MESSAGE);
+      }
+      catch(LendingException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Checking out", JOptionPane.WARNING_MESSAGE);
+      }
+      catch(IllegalArgumentException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Checking out", JOptionPane.ERROR_MESSAGE);
+      }
    }
 }
