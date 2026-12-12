@@ -34,6 +34,7 @@ public class TransactionsPanel extends JPanel {
       table = new JTable(tableModel);
       table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
       add(new JScrollPane(table), BorderLayout.CENTER);
+      add(buildFormPanel(), BorderLayout.SOUTH);
       refreshTable();
    }
    
@@ -56,5 +57,20 @@ public class TransactionsPanel extends JPanel {
       String code = (String) tableModel.getValueAt(row, 0);
       
       return inventory.findByCode(code);
+   }
+   
+   private JPanel buildFormPanel() {
+      JPanel components = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+      components.add(new JLabel("Borrower: "));
+      components.add(assigneeField);
+      
+      JButton checkout = new JButton("Check Out");
+      checkout.addActionListener(e -> handleCheckout());
+      components.add(checkout);
+      return components;
+   }
+   
+   private void handleCheckout() {
+      
    }
 }
