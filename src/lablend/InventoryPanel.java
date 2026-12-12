@@ -39,6 +39,9 @@ final class InventoryPanel extends JPanel {
     private final JComboBox<String> category = new JComboBox<>(CATEGORIES);
     private final JComboBox<String> condition = new JComboBox<>(CONDITIONS);
     private final JTextField location = new JTextField();
+    private final JButton add = new JButton("Add");
+    private final JButton edit = new JButton("Edit");
+    private final JButton delete = new JButton("Delete");
 
     private final InventoryService inventory;
 
@@ -92,7 +95,14 @@ final class InventoryPanel extends JPanel {
         add(header, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(createForm(), BorderLayout.SOUTH);
+        table.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                updateSelection();
+            }
+        });
+        refreshTable();
         clearForm();
+        updateSelection();
     }
 
     private JPanel createForm() {
@@ -111,14 +121,12 @@ final class InventoryPanel extends JPanel {
         fields.add(location);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING));
-        for (String action : List.of("Edit", "Delete")) {
-            JButton button = new JButton(action);
-            button.setEnabled(false);
-            actions.add(button);
-        }
-        JButton add = new JButton("Add");
         add.addActionListener(event -> addAsset());
+        edit.addActionListener(event -> editAsset());
+        delete.addActionListener(event -> deleteAsset());
         actions.add(add);
+        actions.add(edit);
+        actions.add(delete);
 
         JButton clear = new JButton("Clear");
         clear.setName("clearAssetForm");
@@ -146,42 +154,129 @@ final class InventoryPanel extends JPanel {
     }
 
     private void addAsset() {
-    try {
-        inventory.addAsset(code.getText(), serialNumber.getText(),
-                name.getText(), (String) category.getSelectedItem(),
-                (String) condition.getSelectedItem(), location.getText());
+        try {
+            inventory.addAsset(code.getText(), serialNumber.getText(),
+                    name.getText(), (String) category.getSelectedItem(),
+                    (String) condition.getSelectedItem(), location.getText());
 
-        refreshTable();
-        clearForm();
-    } catch (IllegalArgumentException error) {
-        JOptionPane.showMessageDialog(this, error.getMessage());
+            refreshTable();
+            clearForm();
+        } catch (IllegalArgumentException error) {
+            JOptionPane.showMessageDialog(this, error.getMessage());
+        }
     }
-}
 
-private void refreshTable() {
-    model.setRowCount(0);
+    private void editAsset() {
+        String assetCode = selectedAssetCode();
+        if (assetCode == null) {
+            return;
+        }
 
-    for (Asset asset : inventory.listAssets()) {
-        model.addRow(new Object[] {
-            asset.getCode(),
-            asset.getSerialNumber(),
-            asset.getName(),
-            asset.getCategory(),
-            asset.getCondition(),
-            asset.getLocation(),
-            asset.getStatus().getLabel()
-        });
+        try {
+            inventory.updateAsset(assetCode, serialNumber.getText(), name.getText(),
+                    (String) category.getSelectedItem(), (String) condition.getSelectedItem(),
+                    location.getText());
+            refreshTable();
+            clearForm();
+        } catch (IllegalArgumentException error) {
+            JOptionPane.showMessageDialog(this, error.getMessage());
+        }
     }
-}
+
+    private void deleteAsset() {
+        String assetCode = selectedAssetCode();
+        if (assetCode == null) {
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(this, "Delete asset " + assetCode + "?",
+                "Confirm deletion", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            inventory.deleteAsset(assetCode);
+            refreshTable();
+            clearForm();
+        } catch (IllegalArgumentException | IllegalStateException error) {
+            JOptionPane.showMessageDialog(this, error.getMessage());
+        }
+    }
+
+    private String selectedAssetCode() {
+        int selectedRow = table.getSelectedRow();
+        if (selectedRow == -1) {
+            return null;
+        }
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+        return (String) model.getValueAt(modelRow, 0);
+    }
+
+    private void updateSelection() {
+        String assetCode = selectedAssetCode();
+        boolean hasSelection = assetCode != null;
+        boolean wasEditing = !code.isEditable();
+        add.setEnabled(!hasSelection);
+        edit.setEnabled(hasSelection);
+        delete.setEnabled(hasSelection);
+        code.setEditable(!hasSelection);
+
+        if (!hasSelection) {
+            if (wasEditing) {
+                resetFields();
+            }
+            return;
+        }
+
+        Asset asset = inventory.findByCode(assetCode);
+        code.setText(asset.getCode());
+        serialNumber.setText(asset.getSerialNumber());
+        name.setText(asset.getName());
+        selectExistingValue(category, asset.getCategory());
+        selectExistingValue(condition, asset.getCondition());
+        location.setText(asset.getLocation());
+    }
+
+    private static void selectExistingValue(JComboBox<String> choices, String value) {
+        for (int index = 0; index < choices.getItemCount(); index++) {
+            if (value.equals(choices.getItemAt(index))) {
+                choices.setSelectedIndex(index);
+                return;
+            }
+        }
+        choices.addItem(value);
+        choices.setSelectedItem(value);
+    }
+
+    private void refreshTable() {
+        model.setRowCount(0);
+
+        for (Asset asset : inventory.listAssets()) {
+            model.addRow(new Object[] {
+                asset.getCode(),
+                asset.getSerialNumber(),
+                asset.getName(),
+                asset.getCategory(),
+                asset.getCondition(),
+                asset.getLocation(),
+                asset.getStatus().getLabel()
+            });
+        }
+    }
 
     private void clearForm() {
+        table.clearSelection();
+        resetFields();
+    }
+
+    private void resetFields() {
         code.setText("");
         serialNumber.setText("");
         name.setText("");
         category.setSelectedIndex(-1);
         condition.setSelectedIndex(-1);
         location.setText("");
-        table.clearSelection();
     }
 
     private static JLabel labelFor(String text, java.awt.Component field) {
