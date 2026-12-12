@@ -67,6 +67,11 @@ public class TransactionsPanel extends JPanel {
       JButton checkout = new JButton("Check Out");
       checkout.addActionListener(e -> handleCheckout());
       components.add(checkout);
+      components.add(new JLabel("Condition: "));
+      components.add(conditionBox);
+      JButton returnButton = new JButton("Return");
+      returnButton.addActionListener(e -> handleReturn());
+      components.add(returnButton);
       return components;
    }
    
@@ -86,4 +91,22 @@ public class TransactionsPanel extends JPanel {
          JOptionPane.showMessageDialog(this, e.getMessage(), "Checking out", JOptionPane.ERROR_MESSAGE);
       }
    }
+   
+   private void handleReturn() {
+      try {
+         String condition = (String) conditionBox.getSelectedItem();
+         Asset asset = getSelectedAsset();
+         lending.returnAsset(asset, condition);
+         refreshTable();
+         JOptionPane.showMessageDialog(this, asset.getName() + " returned.", "Returning", JOptionPane.INFORMATION_MESSAGE);
+      }
+      catch(LendingException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Returning", JOptionPane.WARNING_MESSAGE);
+      }
+      catch(IllegalArgumentException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Returning", JOptionPane.ERROR_MESSAGE);
+      }
+   }
+   
+   
 }
