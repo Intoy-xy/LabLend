@@ -4,12 +4,11 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.List;
 
 public class TransactionsPanel extends JPanel {
    private final InventoryService inventory;
    private final LendingService lending;
-   //private final AlternativeService alternatives;
+   private final AlternativeService alternatives;
   
    private final DefaultTableModel tableModel;
    private final JTable table;
@@ -18,10 +17,10 @@ public class TransactionsPanel extends JPanel {
    private final JComboBox<String> conditionBox = new JComboBox<>(new String[] {"Excellent", "Good", "Fair", "Needs repair"});
    private final JTextField noteField = new JTextField(15);
    
-   public TransactionsPanel(InventoryService inventory, LendingService lending) {
+   public TransactionsPanel(InventoryService inventory, LendingService lending, AlternativeService alternatives) {
       this.inventory = inventory;
       this.lending = lending;
-      //this.alternatives = alternatives;
+      this.alternatives = alternatives;
       setLayout(new BorderLayout(10, 10));
       tableModel = new DefaultTableModel(new String[] {
          "Code", "Name", "Status", "Assignee", "Condition"
@@ -94,9 +93,10 @@ public class TransactionsPanel extends JPanel {
    }
    
    private void handleCheckout() {
+      Asset asset = null; 
+      String assignee = assigneeField.getText().trim();
       try {
-         String assignee = assigneeField.getText().trim();
-         Asset asset = getSelectedAsset();
+         asset = getSelectedAsset();
          lending.checkout(asset, assignee);
          refreshTable();
          assigneeField.setText("");
@@ -104,6 +104,9 @@ public class TransactionsPanel extends JPanel {
       }
       catch(LendingException e) {
          JOptionPane.showMessageDialog(this, e.getMessage(), "Checking out", JOptionPane.WARNING_MESSAGE);
+         
+         if(asset != null && asset.getStatus() != AssetStatus.AVAILABLE)
+            offerAlternatives(asset, assignee);
       }
       catch(IllegalArgumentException e) {
          JOptionPane.showMessageDialog(this, e.getMessage(), "Checking out", JOptionPane.ERROR_MESSAGE);
@@ -181,6 +184,27 @@ public class TransactionsPanel extends JPanel {
       }
       catch(IllegalArgumentException e) {
          JOptionPane.showMessageDialog(this, e.getMessage(), "History", JOptionPane.ERROR_MESSAGE);
+      }
+   }
+   
+   private void offerAlternatives(Asset blocked, String assignee) {
+      ArrayList<Asset> options = alternatives.findAlternatives(blocked);
+      
+      Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+      AlternativeDialog dialog = new AlternativeDialog(parent, blocked, options);      
+      dialog.setVisible(true); 
+      Asset pick = dialog.getSelectedReplacement();
+      
+      if(pick == null) 
+         return; 
+      
+      try {
+         lending.checkout(pick, assignee);
+         refreshTable();
+         JOptionPane.showMessageDialog(this, pick.getName() + " (" + pick.getCode() + ") checked out to " + assignee + ".", "Checking Out", JOptionPane.INFORMATION_MESSAGE);
+      }
+      catch(LendingException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Alternatives", JOptionPane.WARNING_MESSAGE);
       }
    }
    
