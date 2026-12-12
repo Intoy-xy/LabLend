@@ -60,19 +60,33 @@ public class TransactionsPanel extends JPanel {
    }
    
    private JPanel buildFormPanel() {
-      JPanel components = new JPanel(new FlowLayout(FlowLayout.TRAILING));
-      components.add(new JLabel("Borrower: "));
-      components.add(assigneeField);
+      JPanel lendingRow = new JPanel(new FlowLayout(FlowLayout.LEADING));
+      lendingRow.add(new JLabel("Borrower: "));
+      lendingRow.add(assigneeField);
       
       JButton checkout = new JButton("Check Out");
       checkout.addActionListener(e -> handleCheckout());
-      components.add(checkout);
-      components.add(new JLabel("Condition: "));
-      components.add(conditionBox);
+      lendingRow.add(checkout);
+      lendingRow.add(new JLabel("Condition: "));
+      lendingRow.add(conditionBox);
       JButton returnButton = new JButton("Return");
       returnButton.addActionListener(e -> handleReturn());
-      components.add(returnButton);
-      return components;
+      lendingRow.add(returnButton);
+      
+      JPanel maintenanceRow = new JPanel(new FlowLayout(FlowLayout.LEADING));
+      maintenanceRow.add(new JLabel("Note: "));
+      maintenanceRow.add(noteField);
+      JButton startButton = new JButton("Start Maintenance");
+      startButton.addActionListener(e -> handleStartMaintenance());
+      maintenanceRow.add(startButton);
+      JButton finishButton = new JButton("Finish Maintenance");
+      finishButton.addActionListener(e -> handleFinishMaintenance());
+      maintenanceRow.add(finishButton);
+      
+      JPanel form = new JPanel(new GridLayout(2, 1));
+      form.add(lendingRow);
+      form.add(maintenanceRow);
+      return form;
    }
    
    private void handleCheckout() {
@@ -108,5 +122,36 @@ public class TransactionsPanel extends JPanel {
       }
    }
    
+   private void handleStartMaintenance() {
+      try {
+         String note = noteField.getText().trim();
+         Asset asset = getSelectedAsset();
+         lending.startMaintenance(asset, note);
+         refreshTable();
+         noteField.setText("");
+         JOptionPane.showMessageDialog(this, asset.getName() + " sent to maintenance.", "Maintenance", JOptionPane.INFORMATION_MESSAGE);
+      }
+      catch(LendingException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Maintenance", JOptionPane.WARNING_MESSAGE);
+      }
+      catch(IllegalArgumentException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Maintenance", JOptionPane.ERROR_MESSAGE);
+      }
+   }
+   
+   private void handleFinishMaintenance() {
+      try {
+         Asset asset = getSelectedAsset();
+         lending.finishMaintenance(asset);
+         refreshTable();
+         JOptionPane.showMessageDialog(this, asset.getName() + " is available again.", "Maintenance", JOptionPane.INFORMATION_MESSAGE);
+      }
+      catch(LendingException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Maintenance", JOptionPane.WARNING_MESSAGE);
+      }
+      catch(IllegalArgumentException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "Maintenance", JOptionPane.ERROR_MESSAGE);
+      }
+   }
    
 }
