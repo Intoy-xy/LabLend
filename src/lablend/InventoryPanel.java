@@ -10,6 +10,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -20,7 +21,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
-
 
 final class InventoryPanel extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -40,6 +40,8 @@ final class InventoryPanel extends JPanel {
     private final JComboBox<String> condition = new JComboBox<>(CONDITIONS);
     private final JTextField location = new JTextField();
 
+    private final InventoryService inventory;
+
     private final DefaultTableModel model = new DefaultTableModel(new String[] {
         "Code", "Serial Number", "Name", "Category", "Condition", "Location", "Status"
     }, 0) {
@@ -50,8 +52,9 @@ final class InventoryPanel extends JPanel {
     };
     private final JTable table = new JTable(model);
 
-    InventoryPanel() {
+    InventoryPanel(InventoryService inventory) {
         super(new BorderLayout(0, 12));
+        this.inventory = inventory;
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
         search.setName("inventorySearch");
         categoryFilter.setName("inventoryCategory");
@@ -108,11 +111,15 @@ final class InventoryPanel extends JPanel {
         fields.add(location);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING));
-        for (String action : List.of("Add", "Edit", "Delete")) {
+        for (String action : List.of("Edit", "Delete")) {
             JButton button = new JButton(action);
             button.setEnabled(false);
             actions.add(button);
         }
+        JButton add = new JButton("Add");
+        add.addActionListener(event -> addAsset());
+        actions.add(add);
+
         JButton clear = new JButton("Clear");
         clear.setName("clearAssetForm");
         clear.addActionListener(event -> clearForm());
@@ -137,6 +144,35 @@ final class InventoryPanel extends JPanel {
             sorter.setRowFilter(RowFilter.andFilter(List.of(searchFilter, categoryMatch)));
         }
     }
+
+    private void addAsset() {
+    try {
+        inventory.addAsset(code.getText(), serialNumber.getText(),
+                name.getText(), (String) category.getSelectedItem(),
+                (String) condition.getSelectedItem(), location.getText());
+
+        refreshTable();
+        clearForm();
+    } catch (IllegalArgumentException error) {
+        JOptionPane.showMessageDialog(this, error.getMessage());
+    }
+}
+
+private void refreshTable() {
+    model.setRowCount(0);
+
+    for (Asset asset : inventory.listAssets()) {
+        model.addRow(new Object[] {
+            asset.getCode(),
+            asset.getSerialNumber(),
+            asset.getName(),
+            asset.getCategory(),
+            asset.getCondition(),
+            asset.getLocation(),
+            asset.getStatus().getLabel()
+        });
+    }
+}
 
     private void clearForm() {
         code.setText("");

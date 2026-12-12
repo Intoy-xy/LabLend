@@ -6,10 +6,12 @@ import javax.swing.SwingUtilities;
 public final class MainFrame extends JFrame {
     private static final long serialVersionUID = 1L;
 
+
     MainFrame() {
         super("LabLend");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setContentPane(new InventoryPanel());
+        InventoryService inventory = new InventoryService();
+        setContentPane(new InventoryPanel(inventory));
         setSize(960, 540);
         setLocationRelativeTo(null);
     }
