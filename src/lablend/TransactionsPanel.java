@@ -46,4 +46,15 @@ public class TransactionsPanel extends JPanel {
          });
       }
    }
+   
+   private Asset getSelectedAsset() {
+      int row = table.getSelectedRow();
+      
+      if(row == -1)
+         return null;
+      
+      String code = (String) tableModel.getValueAt(row, 0);
+      
+      return inventory.findByCode(code);
+   }
 }
