@@ -73,6 +73,10 @@ public class TransactionsPanel extends JPanel {
       returnButton.addActionListener(e -> handleReturn());
       lendingRow.add(returnButton);
       
+      JButton viewHistory = new JButton("View History");
+      viewHistory.addActionListener(e -> handleViewHistory());
+      lendingRow.add(viewHistory);
+      
       JPanel maintenanceRow = new JPanel(new FlowLayout(FlowLayout.LEADING));
       maintenanceRow.add(new JLabel("Note: "));
       maintenanceRow.add(noteField);
@@ -151,6 +155,32 @@ public class TransactionsPanel extends JPanel {
       }
       catch(IllegalArgumentException e) {
          JOptionPane.showMessageDialog(this, e.getMessage(), "Maintenance", JOptionPane.ERROR_MESSAGE);
+      }
+   }
+   
+   private void handleViewHistory() {
+      try {
+         Asset asset = getSelectedAsset();
+         
+         if(asset == null) {
+            JOptionPane.showMessageDialog(this, "Please select an asset first.", "Warning", JOptionPane.WARNING_MESSAGE);
+            return;
+         }
+         
+         if(asset.getHistory().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No activity yet.", "Asset History", JOptionPane.INFORMATION_MESSAGE);
+            return;
+         }
+         
+         StringBuilder text = new StringBuilder();
+         for(AssetEvent event: asset.getHistory()) {
+            text.append(event).append("\n");
+         }
+         
+         JOptionPane.showMessageDialog(this, text.toString(), "History of " + asset.getCode(), JOptionPane.INFORMATION_MESSAGE);
+      }
+      catch(IllegalArgumentException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage(), "History", JOptionPane.ERROR_MESSAGE);
       }
    }
    
