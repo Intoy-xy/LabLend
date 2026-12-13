@@ -46,14 +46,22 @@ public class LendingService {
       asset.recordEvent("MAINTENANCE_START", note);
    }
    
-   public void finishMaintenance(Asset asset) throws LendingException {
+   public void finishMaintenance(Asset asset, String condition) throws LendingException {
       if(asset == null)
          throw new LendingException("Please select an asset.");
              
       if(asset.getStatus() != AssetStatus.UNDER_MAINTENANCE)
          throw new LendingException("Cannot finish maintenance: The asset is " + asset.getStatus().getLabel() + ".");
       
+      if (condition == null || condition.isBlank())
+         throw new LendingException("Select the final condition before finishing maintenance.");
+
+      String finalCondition = condition.strip();
+      if (finalCondition.equalsIgnoreCase("Needs repair"))
+         throw new LendingException("Equipment that still needs repair must stay in maintenance.");
+
+      asset.setCondition(finalCondition);
       asset.setStatus(AssetStatus.AVAILABLE);
-      asset.recordEvent("MAINTENANCE_END", "Repaired and available");
+      asset.recordEvent("MAINTENANCE_END", "Available in " + finalCondition + " condition");
    }
 }

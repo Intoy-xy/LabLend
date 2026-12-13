@@ -21,6 +21,7 @@ public class TransactionsPanel extends JPanel {
       this.inventory = inventory;
       this.lending = lending;
       this.alternatives = alternatives;
+      conditionBox.setSelectedIndex(-1);
       setLayout(new BorderLayout(10, 10));
       tableModel = new DefaultTableModel(new String[] {
          "Code", "Name", "Status", "Assignee", "Condition"
@@ -66,7 +67,7 @@ public class TransactionsPanel extends JPanel {
       JButton checkout = new JButton("Check Out");
       checkout.addActionListener(e -> handleCheckout());
       lendingRow.add(checkout);
-      lendingRow.add(new JLabel("Condition: "));
+      lendingRow.add(new JLabel("Return / finish condition: "));
       lendingRow.add(conditionBox);
       JButton returnButton = new JButton("Return");
       returnButton.addActionListener(e -> handleReturn());
@@ -119,6 +120,7 @@ public class TransactionsPanel extends JPanel {
          Asset asset = getSelectedAsset();
          lending.returnAsset(asset, condition);
          refreshTable();
+         conditionBox.setSelectedIndex(-1);
          JOptionPane.showMessageDialog(this, asset.getName() + " returned.", "Returning", JOptionPane.INFORMATION_MESSAGE);
       }
       catch(LendingException e) {
@@ -149,8 +151,10 @@ public class TransactionsPanel extends JPanel {
    private void handleFinishMaintenance() {
       try {
          Asset asset = getSelectedAsset();
-         lending.finishMaintenance(asset);
+         String condition = (String) conditionBox.getSelectedItem();
+         lending.finishMaintenance(asset, condition);
          refreshTable();
+         conditionBox.setSelectedIndex(-1);
          JOptionPane.showMessageDialog(this, asset.getName() + " is available again.", "Maintenance", JOptionPane.INFORMATION_MESSAGE);
       }
       catch(LendingException e) {

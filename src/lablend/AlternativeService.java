@@ -1,6 +1,7 @@
 package lablend;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class AlternativeService {
@@ -37,6 +38,7 @@ public class AlternativeService {
             }
         }
 
+        suggestions.sort(Comparator.comparing(Asset::getCode, String.CASE_INSENSITIVE_ORDER));
         return suggestions;
     }
 }
